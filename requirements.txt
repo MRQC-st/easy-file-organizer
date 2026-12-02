@@ -8,4 +8,6 @@ python-docx==0.8.11; python_version < "3.9"
 python-docx>=1.2.0; python_version >= "3.9"
 python-pptx>=1.0.2     # PPT 处理（B2 必装）
 pymupdf==1.24.11       # PDF 处理（B2 必装；cp38-abi3 单轮子同时覆盖 CI 3.8/3.12；无 recolor 时代码走嵌入图灰度回落）
+pikepdf==9.2.1         # PDF 元数据/保护（B3 必装；最后一个带 cp38 win 轮子的版本，9.3+ 弃 3.8）
+msoffcrypto-tool==5.4.2  # Office 打开密码加解密（B3 必装；纯 py，3.8 最后支持线；ECMA-376 Agile 加密自 5.3.0）
 pytest>=7.0.0          # 测试
