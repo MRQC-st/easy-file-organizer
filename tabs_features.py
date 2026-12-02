@@ -59,7 +59,8 @@ def build_tab(app):
     for cat, feats in by_cat.items():
         cat_iid = tree.insert("", "end", text=f"📁 {cat}", open=True)
         for f in feats:
-            iid = tree.insert(cat_iid, "end", text=f"🔧 {f.name}")
+            suffix = "（规划中）" if f.status == "planned" else ""
+            iid = tree.insert(cat_iid, "end", text=f"🔧 {f.name}{suffix}")
             _iid_map[iid] = f
 
     style = ttk.Style()
@@ -81,7 +82,7 @@ def build_tab(app):
         _render_feature(app, detail, _iid_map[sel[0]])
 
     tree.bind("<<TreeviewSelect>>", on_select)
-    app.log("🧩 功能中心已加载（文件名称 · 7 个功能）")
+    app.log("🧩 功能中心已加载（%d 个功能）" % sum(len(v) for v in by_cat.values()))
 
 
 def _render_feature(app, parent, feature):
@@ -95,6 +96,14 @@ def _render_feature(app, parent, feature):
     ctk.CTkLabel(parent, text=feature.desc, font=("Microsoft YaHei", 9),
                  text_color=app.COLORS["text_secondary"], wraplength=420,
                  justify=tk.LEFT).pack(anchor=tk.W, pady=(0, 4))
+
+    # 规划中功能：展示原因，不给执行入口
+    if getattr(feature, "status", "ready") == "planned":
+        ctk.CTkLabel(parent, text="⛔ 规划中：执行入口已禁用（详见上方说明）",
+                     font=("Microsoft YaHei", 10, "bold"),
+                     text_color=app.COLORS["danger"],
+                     wraplength=420, justify=tk.LEFT).pack(anchor=tk.W, pady=(4, 0))
+        return
 
     # ── 参数表单 ──
     form = ctk.CTkFrame(parent, fg_color="#F8FAFC", corner_radius=6)
@@ -246,6 +255,16 @@ def _execute(app, feature, widgets, cancel_event):
     paths, err = _collect_paths(app, feature)
     if err:
         return messagebox.showwarning("提示", err)
+
+    # 目标格式标了「规划中」→ 执行入口直接拦下（双保险，run 内也会拒）
+    target = str(params.get("target", "") or "")
+    if target:
+        from features.format_convert import PLANNED_TARGETS
+        reason = PLANNED_TARGETS.get((feature.id, target))
+        if reason:
+            return messagebox.showwarning(
+                "目标格式规划中", f"「{target}」暂不可转换：{reason}")
+
     params["_op_desc"] = feature.name
 
     _clear_result_area(app)

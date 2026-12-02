@@ -45,6 +45,7 @@ class Feature:
     accepted_exts: list = field(default_factory=list)  # 如 [".docx"]，空 = 不限
     params: list = field(default_factory=list)         # [Param]
     run: object = None                                 # callable(ctx)
+    status: str = "ready"                              # ready|planned（planned=规划中，UI 禁用执行）
 
     def validate_params(self, params):
         """轻校验：必填文本非空。返回错误信息或 None。"""

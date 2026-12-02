@@ -13,6 +13,7 @@ from features import content_pdf  # noqa: F401
 from features import content_dispatch  # noqa: F401  B2e: PDF 族 8 功能
 from features import extract_data  # noqa: F401  B3: 数据提取 5 功能
 from features import file_property  # noqa: F401  B3: 文件属性 7 功能
+from features import format_convert  # noqa: F401  B4: 格式转换 13 功能
 
 
 def load_all():
