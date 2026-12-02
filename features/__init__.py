@@ -15,6 +15,9 @@ from features import extract_data  # noqa: F401  B3: 数据提取 5 功能
 from features import file_property  # noqa: F401  B3: 文件属性 7 功能
 from features import format_convert  # noqa: F401  B4: 格式转换 13 功能
 from features import merge_split  # noqa: F401  B5: 合并拆分 13 功能
+from features import image_tools  # noqa: F401  B6: 图片处理 3 功能
+from features import compress_zip  # noqa: F401  B6: 压缩解压 7 功能
+from features import watermark  # noqa: F401  B6: 文件水印 9 功能
 
 
 def load_all():
