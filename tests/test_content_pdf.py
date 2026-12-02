@@ -2,7 +2,10 @@
 import io
 import os
 
-import pymupdf as fitz
+try:
+    import pymupdf as fitz
+except ImportError:  # 1.24.0 仅提供 fitz 包名
+    import fitz
 import pytest
 
 from features.registry import get_feature

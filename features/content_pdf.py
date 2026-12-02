@@ -8,8 +8,11 @@ import os
 
 try:
     import pymupdf as fitz
-except ImportError:  # pragma: no cover
-    fitz = None
+except ImportError:  # 1.24.0 仅提供 fitz 包名
+    try:
+        import fitz
+    except ImportError:  # pragma: no cover
+        fitz = None
 
 from features.registry import (
     Feature, Param, register,
