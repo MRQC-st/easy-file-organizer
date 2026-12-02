@@ -15,4 +15,6 @@ reportlab==4.2.5        # SVG 渲染后端（B4 必装；纯 py 轮，>=3.7）
 ezdxf==1.1.0; python_version < "3.9"
 ezdxf>=1.2.0; python_version >= "3.9"  # DXF 读取+PyMuPDF 渲染后端（B4 必装；1.2.0 起 3.9+）
 markdown==3.4.3         # Markdown→HTML（B4 必装；纯 py）
+docxcompose==1.4.1; python_version < "3.10"   # Word 合并（B5 必装；纯 py，兼容 py3.8 + python-docx 0.8.11）
+docxcompose>=2.2.0; python_version >= "3.10"  # Word 合并（B5 必装；2.x 需 py3.10+ / python-docx>=1.0）
 pytest>=7.0.0          # 测试
