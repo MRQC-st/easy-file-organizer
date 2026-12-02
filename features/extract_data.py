@@ -20,7 +20,7 @@ from features.registry import (
     PARAM_TEXT, PARAM_BOOL, PARAM_FOLDER,
     collect_files,
 )
-from features.content_common import RunUndo
+from features.content_common import RunUndo, parse_page_spec
 
 CATEGORY = "数据提取"
 
@@ -207,7 +207,6 @@ def _complement_spec(pages, total):
 
 
 def _run_extract_document_pages(ctx):
-    from features.content_common import parse_page_spec
     out_dir = str(ctx.params.get("out_dir", "") or "")
     pages_spec = str(ctx.params.get("pages", "") or "")
     if not out_dir or not os.path.isdir(out_dir):
@@ -224,18 +223,22 @@ def _run_extract_document_pages(ctx):
         ext = os.path.splitext(path)[1].lower()
         if not os.path.isfile(path):
             continue
-        if ext == ".docx":
-            ok, detail = _extract_docx_pages(ctx, path, pages_spec, out_dir, undo)
-        elif ext == ".pptx":
-            ok, detail = _extract_pptx_pages(ctx, path, pages_spec, out_dir, undo)
-        elif ext == ".pdf":
-            ok, detail = _extract_pdf_pages(ctx, path, pages_spec, out_dir, undo)
-        else:
-            ctx.skip(path, "仅支持 Word/PPT/PDF")
+        try:
+            if ext == ".docx":
+                ok, detail = _extract_docx_pages(ctx, path, pages_spec, out_dir, undo)
+            elif ext == ".pptx":
+                ok, detail = _extract_pptx_pages(ctx, path, pages_spec, out_dir, undo)
+            elif ext == ".pdf":
+                ok, detail = _extract_pdf_pages(ctx, path, pages_spec, out_dir, undo)
+            else:
+                ctx.skip(path, "仅支持 Word/PPT/PDF")
+                continue
+        except Exception as e:
+            ctx.fail(path, "提取失败: %s" % e)
             continue
         if ok:
             ctx.ok(path, detail)
-        else:
+        elif detail is not None:
             ctx.fail(path, detail)
     undo.finalize(changed=True)
 
@@ -253,12 +256,16 @@ def _extract_docx_pages(ctx, path, pages_spec, out_dir, undo):
     undo.created(out_path)
     complement = _complement_spec(pages, total)
     if complement:
-        # 复用 B2 页级 handler：undo=None → handler 自管备份；
-        # 外层账本以 created 登记（撤销=删除新文件），handler 的 restore op 会被覆盖
-        ok, detail = word_page_replace(ctx, out_path, complement, "delete", "", None)
+        # 复用 B2 页级 handler：handler 内部用独立 RunUndo 备份副本（副本本身即新建文件，
+        # 外层账本以 created 登记撤销=删除新文件）
+        handler_undo = RunUndo(ctx, "提取文档指定页（副本删页）")
+        ok, detail = word_page_replace(ctx, out_path, complement, "delete", "",
+                                       handler_undo)
         if not ok:
             os.remove(out_path)
             undo._created.remove(out_path)
+            if detail == "写入失败":
+                return False, None  # save_inplace 已报错，避免重复计数
             return False, detail
     return True, "已提取 %d 页 → %s" % (len(pages), os.path.basename(out_path))
 
@@ -440,9 +447,6 @@ def _run_extract_folder_list(ctx):
         if not os.path.isdir(folder):
             ctx.skip(folder, "不是文件夹")
             continue
-        rows.append(("文件夹", folder, os.path.basename(folder) or folder,
-                     "", "", _file_row(folder)[4]))
-        n_dir += 1
         if recursive:
             for root, dirs, names in os.walk(folder):
                 for d in sorted(dirs):
