@@ -1,4 +1,4 @@
 customtkinter>=5.2.0
 Pillow>=9.0.0
-# pandas + openpyxl 为可选依赖（Pro 版 Excel 导出需要）
-# 安装命令：pip install pandas openpyxl
+openpyxl>=3.1.0        # Excel 导入/导出（功能中心 B1 起必装）
+pytest>=7.0.0          # 测试
