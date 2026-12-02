@@ -238,6 +238,7 @@ class App(ctk.CTk):
         from tabs_cleanup import build_tab as build_cleanup
         from tabs_export import build_tab as build_export
         from tabs_file_ops import build_tab as build_file_ops
+        from tabs_features import build_tab as build_features
 
         self._build_preview_area()
         self._build_action_panel()
@@ -248,6 +249,7 @@ class App(ctk.CTk):
             "cleanup": build_cleanup,
             "export":  build_export,
             "file_ops": build_file_ops,
+            "features": build_features,
         }
         self._switch_module("rename")
 
@@ -458,6 +460,7 @@ class App(ctk.CTk):
             ("mod_cleanup",  "清理去重", "cleanup"),
             ("mod_export",   "数据导出", "export"),
             ("mod_file_ops", "文件操作", "file_ops"),
+            ("mod_features", "功能中心", "features"),
         ]
 
         cards_outer = ctk.CTkFrame(panel, fg_color="transparent")
@@ -474,7 +477,7 @@ class App(ctk.CTk):
 
         row2 = ctk.CTkFrame(cards_outer, fg_color="transparent")
         row2.pack(fill=tk.X)
-        for i in range(3, 5):
+        for i in range(3, 6):
             self._create_card(row2, cards_data[i][0], cards_data[i][1],
                               cards_data[i][2])
         ctk.CTkFrame(row2, fg_color="transparent"
@@ -684,6 +687,14 @@ class App(ctk.CTk):
         self.log(f"📝 操作已记录，可撤销: {desc}")
 
     def undo(self, op_type=None):
+        # 优先走新撤销系统（功能中心记录的操作）
+        if op_type is None and getattr(self, "undo_manager", None) and self.undo_manager.can_undo():
+            desc, count = self.undo_manager.undo_last()
+            self.log(f"↩ 撤销操作: {desc}，已恢复 {count} 项")
+            folder = self.path_display.get().strip()
+            if folder and os.path.isdir(folder):
+                self.load_folder(folder)
+            return count
         if not self.undo_history:
             messagebox.showinfo("提示", "没有可撤销的操作")
             return 0
