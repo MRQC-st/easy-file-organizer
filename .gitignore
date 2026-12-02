@@ -33,9 +33,9 @@ batch_tool_config.json
 其他/
 文档/
 
-# 内部文档（不上传公开）
-docs/
-
 # 设计素材（非产品必需）
-icons/gemini_robot_1.png
-icons/gemini_robot_2.png
+icons/gemini_robot_*.png
+
+# 内部工作笔记（不入 git；正式文档在 docs/，勿再 ignore docs/）
+.local/
+.superpowers/
