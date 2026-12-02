@@ -1,4 +1,4 @@
-"""文件批量操作工具 —— CustomTkinter 入口"""
+"""FileForge 文件工坊 —— 全能文件批处理工作站"""
 
 from app import App
 

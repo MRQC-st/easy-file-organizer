@@ -1,0 +1,4 @@
+# 构建依赖（仅打包 EXE 需要，运行/测试不需要）—— scripts/build_exe.ps1 自动安装
+# PyInstaller 钉版：5.13.2 是支持 py3.8 的最后稳定线；3.9+ 走 6.x（含 py3.13 支持）
+pyinstaller==5.13.2; python_version < "3.9"
+pyinstaller>=6.11.0; python_version >= "3.9"
