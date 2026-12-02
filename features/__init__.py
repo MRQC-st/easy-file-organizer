@@ -5,6 +5,12 @@
 """
 
 from features import file_name  # noqa: F401  B1: 文件名称 7 功能
+from features import content_text  # noqa: F401  B2a: 文本族 5 功能
+from features import content_word  # noqa: F401  B2b: Word 族 9 功能
+from features import content_excel  # noqa: F401  B2c: Excel 族 8 功能
+from features import content_ppt  # noqa: F401  B2d: PPT 族 5 功能
+from features import content_pdf  # noqa: F401
+from features import content_dispatch  # noqa: F401  B2e: PDF 族 8 功能
 
 
 def load_all():
