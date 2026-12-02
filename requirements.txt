@@ -1,4 +1,11 @@
 customtkinter>=5.2.0
 Pillow>=9.0.0
 openpyxl>=3.1.0        # Excel 导入/导出（功能中心 B1 起必装）
+lxml>=4.9.0            # Word/PPT XML 手术（B2 必装）
+chardet>=4.0.0         # 文本编码探测（B2 必装）
+pyzbar>=0.1.9          # 二维码检测（Windows 轮子自带 zbar，B2 必装）
+python-docx==0.8.11; python_version < "3.9"
+python-docx>=1.2.0; python_version >= "3.9"
+python-pptx>=1.0.2     # PPT 处理（B2 必装）
+pymupdf==1.24.11       # PDF 处理（B2 必装；cp38-abi3 单轮子同时覆盖 CI 3.8/3.12；无 recolor 时代码走嵌入图灰度回落）
 pytest>=7.0.0          # 测试
