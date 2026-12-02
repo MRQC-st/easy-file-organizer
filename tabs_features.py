@@ -15,6 +15,7 @@ from tkinter import messagebox, ttk, filedialog
 from features.registry import (
     MODE_FILES, MODE_FOLDERS, MODE_PARAMS,
     PARAM_TEXT, PARAM_INT, PARAM_BOOL, PARAM_CHOICE, PARAM_FILE,
+    PARAM_TEXTAREA,
 )
 from core.task_engine import run_task, export_results
 from core.undo import UndoManager
@@ -206,6 +207,13 @@ def _make_widget(app, row, p):
                       command=lambda: _pick_excel(var)
                       ).pack(side=tk.LEFT)
         return var.get
+    if p.type == PARAM_TEXTAREA:
+        box = ctk.CTkTextbox(row, height=80, font=("Microsoft YaHei", 9),
+                             corner_radius=5)
+        if p.default:
+            box.insert("1.0", str(p.default))
+        box.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        return lambda: box.get("1.0", "end-1c")
     # PARAM_TEXT 及未知类型
     var = tk.StringVar(value=str(p.default or ""))
     ctk.CTkEntry(row, textvariable=var, font=("Microsoft YaHei", 9),

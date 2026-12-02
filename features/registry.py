@@ -16,6 +16,7 @@ MODE_PARAMS = "params"    # 路径来自参数本身（如 Excel 清单），忽
 
 # 参数控件类型
 PARAM_TEXT = "text"
+PARAM_TEXTAREA = "textarea"   # 多行文本（B7a 新增，纯加法）
 PARAM_INT = "int"
 PARAM_BOOL = "bool"
 PARAM_CHOICE = "choice"
