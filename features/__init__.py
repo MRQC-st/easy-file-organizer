@@ -18,6 +18,7 @@ from features import merge_split  # noqa: F401  B5: 合并拆分 13 功能
 from features import image_tools  # noqa: F401  B6: 图片处理 3 功能
 from features import compress_zip  # noqa: F401  B6: 压缩解压 7 功能
 from features import watermark  # noqa: F401  B6: 文件水印 9 功能
+from features import misc_tools  # noqa: F401  B7a: 其它 15 功能
 
 
 def load_all():
