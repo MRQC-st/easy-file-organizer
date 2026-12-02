@@ -27,6 +27,16 @@ PDF_EXTS = [".pdf"]
 _HF_BAND = 24.0  # 页眉页脚判定的页边距带（pt）
 
 
+def _redact_kwargs():
+    """红字参数：1.24.x 常量在 pymupdf.mupdf 子模块，新版本在顶层。"""
+    m = getattr(fitz, "mupdf", None) or fitz
+    return dict(
+        images=m.PDF_REDACT_IMAGE_NONE,
+        graphics=m.PDF_REDACT_LINE_ART_NONE,
+        text=m.PDF_REDACT_TEXT_REMOVE,
+    )
+
+
 def _pdf_files(ctx):
     out = []
     for p in ctx.paths:
@@ -177,11 +187,7 @@ def _run_remove_pdf_header_footer(ctx):
             r = page.rect
             page.add_redact_annot(fitz.Rect(0, 0, r.width, _HF_BAND))
             page.add_redact_annot(fitz.Rect(0, r.height - _HF_BAND, r.width, r.height))
-            page.apply_redactions(
-                images=fitz.PDF_REDACT_IMAGE_NONE,
-                graphics=fitz.PDF_REDACT_LINE_ART_NONE,
-                text=fitz.PDF_REDACT_TEXT_REMOVE,
-            )
+            page.apply_redactions(**_redact_kwargs())
         if save_inplace(ctx, undo, path, doc.save, doc.close):
             changed = True
             ctx.ok(path, "已清除页眉页脚区域文字")

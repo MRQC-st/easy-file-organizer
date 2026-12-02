@@ -4,7 +4,10 @@ import io
 from docx import Document
 from docx.enum.section import WD_SECTION_START
 from docx.oxml.ns import qn
-from docx.oxml.parser import parse_xml
+try:  # python-docx >= 1.0
+    from docx.oxml.parser import parse_xml
+except ImportError:  # 0.8.11
+    from docx.oxml import parse_xml
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.shared import Pt
 
