@@ -322,7 +322,8 @@ def _run_remove_pdf_color(ctx):
     for path in _pdf_files(ctx):
         ctx.check_cancel()
         doc = fitz.open(path)
-        doc.recolor(components=1)  # RGB/CMYK -> 灰度
+        for page in doc:  # 逐页 recolor：Page 级 API 1.24.10/1.28 都有（Document.recolor 仅新版）
+            page.recolor(components=1)
         if save_inplace(ctx, undo, path, doc.save, doc.close):
             changed = True
             ctx.ok(path, "已转为黑白")
