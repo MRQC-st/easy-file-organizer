@@ -152,37 +152,41 @@ def _edit_app_xml(path, company=None, manager=None):
 
 # ════════ Office core-properties 公共件 ════════
 
+# 可置空的字符串属性（docx/pptx 的 setter 会把 None 变成字面量 "None"，必须用 ""；
+# created/modified/last_printed 是 datetime、revision 是 int，库层面不支持置空，跳过）
 _CORE_CLEAR_FIELDS = (
-    "author", "category", "comments", "content_status", "created",
+    "author", "creator", "category", "comments", "content_status",
     "identifier", "keywords", "language", "last_modified_by",
-    "last_printed", "modified", "revision", "subject", "title", "version",
+    "lastModifiedBy", "subject", "title", "version",
 )
 
 
 def _clear_core_props(props):
     for name in _CORE_CLEAR_FIELDS:
+        if not hasattr(props, name):
+            continue
         try:
-            setattr(props, name, None)
+            setattr(props, name, "")
         except Exception:
             pass
 
 
-_CHANGE_FIELD_MAP = {  # 参数 key -> core_properties 属性名
-    "title": "title",
-    "author": "author",
-    "subject": "subject",
-    "keywords": "keywords",
-    "comments": "comments",
-    "last_modified_by": "last_modified_by",
+_CHANGE_FIELD_MAP = {  # 参数 key -> (docx/pptx 属性名, openpyxl 属性名)
+    "title": ("title", "title"),
+    "author": ("author", "creator"),
+    "subject": ("subject", "subject"),
+    "keywords": ("keywords", "keywords"),
+    "comments": ("comments", "description"),
+    "last_modified_by": ("last_modified_by", "lastModifiedBy"),
 }
 
 
-def _apply_core_props(props, params):
+def _apply_core_props(props, params, openpyxl_style=False):
     changed = 0
-    for key, attr in _CHANGE_FIELD_MAP.items():
+    for key, (attr, xl_attr) in _CHANGE_FIELD_MAP.items():
         v = str(params.get(key, "") or "")
         if v.strip():
-            setattr(props, attr, v)
+            setattr(props, xl_attr if openpyxl_style else attr, v)
             changed += 1
     return changed
 
@@ -244,7 +248,7 @@ def _change_office(ctx, path, params, undo):
     if ext == ".xlsx":
         from openpyxl import load_workbook
         wb = load_workbook(path)
-        n = _apply_core_props(wb.properties, params)
+        n = _apply_core_props(wb.properties, params, openpyxl_style=True)
         return save_inplace(ctx, undo, path,
                             lambda out: (wb.save(out), set_app(out))), n
     if ext == ".pptx":
