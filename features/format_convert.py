@@ -444,14 +444,30 @@ def _dxf_pdf_bytes(path):
     from ezdxf import recover  # 惰性模块，须显式 import（hasattr 会误判不存在）
     from ezdxf.addons.drawing import RenderContext, Frontend
     from ezdxf.addons.drawing.pymupdf import PyMuPdfBackend
+    _shim_pymupdf_camelcase()  # ezdxf 1.1.x（py3.8 钉）调 pymupdf 旧 camelCase API
     doc, _auditor = recover.readfile(path)
     backend = PyMuPdfBackend()
     Frontend(RenderContext(doc), backend).draw_layout(doc.modelspace())
-    # ezdxf>=1.2 的 get_pdf_bytes(layout.Page)；旧版 1.1.x 是 get_pdf_bytes(bg=...)
+    # ezdxf>=1.1 的 get_pdf_bytes(layout.Page)
     if "page" in inspect.signature(backend.get_pdf_bytes).parameters:
         from ezdxf.addons.drawing.layout import Page
         return backend.get_pdf_bytes(Page.from_dxf_layout(doc.modelspace()))
     return backend.get_pdf_bytes()
+
+
+def _shim_pymupdf_camelcase():
+    """ezdxf 1.1.x 的 PyMuPdfBackend 调 pymupdf 旧 camelCase 方法（drawRect 等），
+    pymupdf>=1.22 已改蛇形名且删除别名 —— 给 utils.Shape 补别名（幂等）。"""
+    try:
+        from pymupdf.utils import Shape
+    except ImportError:
+        return
+    for old, new in [("drawRect", "draw_rect"), ("drawLine", "draw_line"),
+                     ("drawCircle", "draw_circle"), ("drawOval", "draw_oval"),
+                     ("drawCurve", "draw_curve"), ("drawPolyline", "draw_polyline"),
+                     ("drawBezier", "draw_bezier"), ("drawQuad", "draw_quad")]:
+        if not hasattr(Shape, old) and hasattr(Shape, new):
+            setattr(Shape, old, getattr(Shape, new))
 
 
 def _dxf_convert(path, tmp_dir, ext, dpi):
