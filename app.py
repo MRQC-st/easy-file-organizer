@@ -1,6 +1,7 @@
 """主应用窗口 —— CustomTkinter 现代外观"""
 
 import os
+import sys
 import json
 import shutil
 import tkinter as tk
@@ -10,7 +11,9 @@ from datetime import datetime
 from PIL import Image, ImageTk
 
 CONFIG_PATH = os.path.join(os.path.expanduser("~"), "batch_tool_config.json")
-ICON_DIR = os.path.join(os.path.dirname(__file__), "icons")
+_BASE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(__file__))  # onefile 解包目录回退
+ICON_DIR = os.path.join(_BASE_DIR, "icons")
+ASSETS_DIR = os.path.join(_BASE_DIR, "assets")
 
 ctk.set_appearance_mode("light")
 ctk.set_default_color_theme("blue")
@@ -31,9 +34,10 @@ ctk.set_window_scaling(1.0)
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
-        self.title("轻松文件整理助手")
+        self.title("FileForge 文件工坊 — 全能文件批处理工作站")
         self.geometry("1380x900")
         self.minsize(1000, 650)
+        self._set_window_icon()
 
         # 撤销历史栈
         self.undo_history = []
@@ -63,7 +67,70 @@ class App(ctk.CTk):
         self._build_ui()
         self._build_tabs()
 
+        # 打包冒烟：FF_SMOKE=<结果文件路径> 启动后自动打开 3 个模块页并写结果退出
+        if os.environ.get("FF_SMOKE"):
+            self.after(4000, self._run_smoke, os.environ["FF_SMOKE"])
+
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
+
+    # ── 窗口图标 ──
+
+    def _set_window_icon(self):
+        path = os.path.join(ASSETS_DIR, "fileforge_32.png")
+        if os.path.exists(path):
+            try:
+                self.iconphoto(True, ImageTk.PhotoImage(Image.open(path)))
+            except Exception:
+                pass
+
+    # ── 打包冒烟 ──
+
+    def _run_smoke(self, result_path):
+        result = {"ok": True, "window": bool(self.winfo_id()), "pages": {}}
+        # 1) 模块页切换（改名/分类/功能中心）
+        for mod in ("rename", "classify", "features"):
+            try:
+                self._switch_module(mod)
+                self.update_idletasks()
+                result["pages"][mod] = True
+            except Exception as e:
+                result["pages"][mod] = f"error: {e}"
+                result["ok"] = False
+        # 2) 功能中心随机抽 3 个功能页（Treeview 选中 → 渲染表单）
+        try:
+            tree = None
+            stack = list(self.rule_frame.winfo_children())
+            while stack and tree is None:
+                w = stack.pop()
+                if isinstance(w, ttk.Treeview):
+                    tree = w
+                else:
+                    stack.extend(w.winfo_children())
+            selected = []
+            if tree is not None:
+                for iid in tree.get_children(""):
+                    for child in tree.get_children(iid):
+                        selected.append(child)
+                        if len(selected) == 3:
+                            break
+                    if len(selected) == 3:
+                        break
+            for iid in selected:
+                tree.selection_set(iid)
+                tree.event_generate("<<TreeviewSelect>>")
+                self.update_idletasks()
+            result["pages"]["feature_pages"] = len(selected)
+            if len(selected) < 3:
+                result["ok"] = False
+        except Exception as e:
+            result["pages"]["feature_pages"] = f"error: {e}"
+            result["ok"] = False
+        try:
+            with open(result_path, "w", encoding="utf-8") as f:
+                json.dump(result, f, ensure_ascii=False)
+        except Exception:
+            pass
+        self.destroy()
 
     # ── 图标加载 ──
 
@@ -173,7 +240,7 @@ class App(ctk.CTk):
         top_bar.grid(row=0, column=0, sticky="nsew")
         top_bar.pack_propagate(False)
 
-        ctk.CTkLabel(top_bar, text="📂  轻松文件整理助手",
+        ctk.CTkLabel(top_bar, text="🔨  FileForge 文件工坊 · 全能文件批处理工作站",
                      font=("Microsoft YaHei", 17, "bold"),
                      text_color=self.COLORS["primary"]
                      ).pack(side=tk.LEFT, padx=24)

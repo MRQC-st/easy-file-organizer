@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- FileForge 图标：白底淡蓝，文件 + 锤（锻造意象） -->
+  <rect x="6" y="6" width="244" height="244" rx="52" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="4"/>
+  <!-- 文件页（右上，折角） -->
+  <path d="M100 42 h68 l36 36 v66 a12 12 0 0 1 -12 12 H100 a12 12 0 0 1 -12 -12 V54 a12 12 0 0 1 12 -12 Z"
+        fill="#FFFFFF" stroke="#3B82F6" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M168 42 v36 h36" fill="none" stroke="#3B82F6" stroke-width="8" stroke-linejoin="round"/>
+  <line x1="116" y1="92" x2="180" y2="92" stroke="#93C5FD" stroke-width="9" stroke-linecap="round"/>
+  <line x1="116" y1="116" x2="162" y2="116" stroke="#93C5FD" stroke-width="9" stroke-linecap="round"/>
+  <!-- 锤：斜置 45°，锤头在右上，柄向左下 -->
+  <g transform="rotate(45 128 150)">
+    <rect x="96" y="128" width="64" height="44" rx="10" fill="#2563EB"/>
+    <rect x="118" y="150" width="20" height="86" rx="9" fill="#1D4ED8"/>
+  </g>
+</svg>
