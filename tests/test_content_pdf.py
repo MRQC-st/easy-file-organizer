@@ -150,6 +150,31 @@ def test_remove_pdf_color(tmp_path):
     doc.close()
 
 
+def test_remove_pdf_color_fallback(tmp_path):
+    """强制走 1.24.x 嵌入图灰度回落（本地 recolor 可用也直接调内部函数）。"""
+    import features.content_pdf as cpdf
+    p = str(tmp_path / "d.pdf")
+    _mk_pdf(p)
+    doc = fitz.open(p)
+    pix = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 10, 10), 0)
+    pix.set_rect(pix.irect, (255, 0, 0))
+    doc[0].insert_image(fitz.Rect(10, 10, 60, 60), pixmap=pix)
+    tmpf = p + ".cfix"
+    doc.save(tmpf); doc.close()
+    os.replace(tmpf, p)
+    doc = fitz.open(p)
+    cpdf._grayscale_images(doc)  # best-effort 不应抛
+    tmpf = p + ".gf"
+    doc.save(tmpf); doc.close()
+    os.replace(tmpf, p)
+    d2 = fitz.open(p)
+    imgs = d2[0].get_images(full=True)
+    assert imgs
+    pix2 = fitz.Pixmap(d2, imgs[0][0])
+    assert pix2.n - (1 if pix2.alpha else 0) == 1  # 单通道 = 灰度
+    d2.close()
+
+
 # ── 8 空白页 ──
 
 def test_remove_pdf_empty(tmp_path):

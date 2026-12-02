@@ -314,6 +314,27 @@ register(Feature(
 
 # ════════ 7. 彩色 PDF 转黑白 ════════
 
+def _grayscale_images(doc):
+    """1.24.x 无 Document.recolor 时的回落：逐页把嵌入图重建为灰度。
+    best-effort：单图失败跳过；矢量颜色不受影响（该版本 API 限制）。"""
+    seen = set()
+    for page in doc:
+        for img in page.get_images(full=True):
+            xref = img[0]
+            if xref <= 3 or xref in seen:
+                continue
+            seen.add(xref)
+            try:
+                pix = fitz.Pixmap(doc, xref)
+                if pix.colorspace is not None and pix.n - (1 if pix.alpha else 0) > 1:
+                    pix = fitz.Pixmap(fitz.csGRAY, pix)
+                for rect in page.get_image_rects(xref):
+                    page.delete_image(xref)
+                    page.insert_image(rect, pixmap=pix)
+            except Exception:
+                continue  # best-effort：跳过无法转换的单图
+
+
 def _run_remove_pdf_color(ctx):
     if not _require_fitz(ctx):
         return
@@ -322,8 +343,10 @@ def _run_remove_pdf_color(ctx):
     for path in _pdf_files(ctx):
         ctx.check_cancel()
         doc = fitz.open(path)
-        for page in doc:  # 逐页 recolor：Page 级 API 1.24.10/1.28 都有（Document.recolor 仅新版）
-            page.recolor(components=1)
+        if hasattr(type(doc), "recolor"):  # 1.24.12+/1.28 全量灰度
+            doc.recolor(components=1)
+        else:  # 1.24.11 回落：嵌入图灰度
+            _grayscale_images(doc)
         if save_inplace(ctx, undo, path, doc.save, doc.close):
             changed = True
             ctx.ok(path, "已转为黑白")
